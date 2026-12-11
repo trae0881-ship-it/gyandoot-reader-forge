@@ -1,6 +1,7 @@
 - [x] Soften the light-background brightness across the site.
 - [x] Isolate OTP challenges, preserve existing codes, escape receipts, and protect purchase history; six tests passed and owner/non-owner access verified with signed-in test accounts.
-- [ ] Restrict MySQL destinations (waiting for owner approval of approved-server-only connections).
-- [ ] Require verified referral attribution (waiting for owner approval because current public referral links affect commissions).
+- [x] Restrict MySQL destinations to the server saved as the MYSQL_HOST secret.
+- [ ] Owner must save the MySQL server address as the MYSQL_HOST secret before MySQL sync works again.
+- [x] Referral credit only for a real account that is not the buyer; users can no longer create referral records.
 - [x] Ground automated blog articles in rotating catalogue books and link each article to its source book.
 - [ ] Confirm a generated article reaches the live blog (blocked while Lovable Cloud is still starting).- [x] Railway deploy kit for frontend + self-hosted backend (DEPLOY_RAILWAY.md); live Railway deploy must be done by the owner.

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { BookOpen, FileText, Heart, ShoppingCart, LayoutDashboard, LogOut, ArrowLeft, Settings, Users, Tag, Share2, Sparkles, Code, KeyRound, Mail, Hash, FlaskConical, Globe2, UserCheck, Rocket, UsersRound, ShieldCheck, TrendingUp, Menu, Database, Copyright, ScrollText } from "lucide-react";
 import { useEffect, useState } from "react";
-import AdminOtpGate, { isAdminOtpValid } from "@/components/admin/AdminOtpGate";
+import AdminOtpGate, { isAdminOtpValid, clearAdminOtp } from "@/components/admin/AdminOtpGate";
+import { supabase } from "@/integrations/supabase/client";
 
 import type { AdminPermissions } from "@/hooks/useAuth";
 
@@ -50,7 +51,20 @@ const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [otpVerified, setOtpVerified] = useState<boolean>(() => isAdminOtpValid());
+  // The browser flag is only a hint: the server decides whether the code was really entered.
+  const [otpConfirmed, setOtpConfirmed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id || !otpVerified) { setOtpConfirmed(false); return; }
+    let cancelled = false;
+    supabase.rpc("staff_otp_verified" as any).then(({ data, error }) => {
+      if (cancelled) return;
+      if (error || data !== true) { clearAdminOtp(); setOtpVerified(false); }
+      else setOtpConfirmed(true);
+    });
+    return () => { cancelled = true; };
+  }, [user?.id, otpVerified]);
 
   const canEnter = perms.hasAdminAccess || isAdmin;
 
@@ -92,6 +106,10 @@ const AdminLayout = () => {
 
   if (!otpVerified) {
     return <AdminOtpGate userEmail={user.email ?? undefined} onVerified={() => setOtpVerified(true)} />;
+  }
+
+  if (!otpConfirmed) {
+    return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
   }
 
   const visibleItems = navItems.filter((item) => {

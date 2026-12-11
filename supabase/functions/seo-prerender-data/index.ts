@@ -22,6 +22,11 @@ function stripTags(input: string) {
     .trim();
 }
 
+// Locked chapters never expose their own text: use the public book description instead.
+function lockedSummary(book: { description?: string | null }) {
+  return stripTags(String(book?.description ?? "")).slice(0, MAX_LOCKED_EXCERPT_CHARS);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers });
 
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
             chapter_number: firstChapter.chapter_number,
           content: book.is_free || firstChapter.is_preview || firstChapter.chapter_number <= previewLimit
               ? firstChapter.content ?? ""
-              : stripTags(firstChapter.content ?? "").slice(0, MAX_LOCKED_EXCERPT_CHARS),
+              : lockedSummary(book),
           }
         : null;
       return {
@@ -104,7 +109,7 @@ Deno.serve(async (req) => {
         const previewLimit = Number(book.preview_chapters ?? 0);
         const canExposeFull = Boolean(book.is_free || chapter.is_preview || chapter.chapter_number <= previewLimit);
         const rawContent = chapter.content ?? "";
-        const content = canExposeFull ? rawContent : stripTags(rawContent).slice(0, MAX_LOCKED_EXCERPT_CHARS);
+        const content = canExposeFull ? rawContent : lockedSummary(book);
 
         return {
           book_id: book.id,

@@ -90,9 +90,17 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const action: string = body.action ?? 'test';
-    const host: string = (body.host ?? '').toString().trim();
-    const port: number = Number(body.port ?? 3306);
-    if (!host) return json({ error: 'MySQL host required' }, 400);
+    // The destination is fixed by server configuration; a request can never choose
+    // where the stored MySQL credentials are sent.
+    const host: string = (Deno.env.get('MYSQL_HOST') ?? '').trim();
+    const port: number = Number(Deno.env.get('MYSQL_PORT') ?? 3306) || 3306;
+    if (!host) {
+      return json({ error: 'MySQL server is not approved yet. Save its address as the MYSQL_HOST secret (and MYSQL_PORT if it is not 3306).' }, 400);
+    }
+    const requestedHost: string = (body.host ?? '').toString().trim();
+    if (requestedHost && requestedHost.toLowerCase() !== host.toLowerCase()) {
+      return json({ error: 'This MySQL host is not the approved server.' }, 403);
+    }
 
     const conn = await mysql.createConnection({
       host,

@@ -19,6 +19,10 @@ export function isAdminOtpValid(): boolean {
   } catch { return false; }
 }
 
+export function clearAdminOtp() {
+  try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+}
+
 function getActiveOtpSentAt(): number | null {
   try {
     const v = sessionStorage.getItem(SENT_KEY);

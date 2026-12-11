@@ -163,6 +163,7 @@ function handlePaypalCheckout(
           gateway: "paypal",
           order_id: orderData.order_id,
           type: params.type,
+          claim_token: orderData.claim_token,
         },
         headers: accessToken ? {} : { Authorization: "" },
       });

@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
           ai_diagnosis: diagnosis, needs_ai: true, emailed_at: sent ? new Date().toISOString() : null,
         }).eq("id", existing.id);
       }
-      return new Response(JSON.stringify({ ok: true, auto_fix: autoFix, known: true }), {
+      return new Response(JSON.stringify({ ok: true, auto_fix: autoFix }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
       if (sent) await sb.from("app_errors").update({ emailed_at: new Date().toISOString() }).eq("id", inserted!.id);
     }
 
-    return new Response(JSON.stringify({ ok: true, auto_fix: autoFix, known: false }), {
+    return new Response(JSON.stringify({ ok: true, auto_fix: autoFix }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

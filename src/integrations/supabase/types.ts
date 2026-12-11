@@ -2413,6 +2413,7 @@ export type Database = {
         Args: { _decision: string; _notes?: string; _post_id: string }
         Returns: undefined
       }
+      staff_otp_verified: { Args: Record<PropertyKey, never>; Returns: boolean }
       submit_chapter_for_review: {
         Args: { _chapter_id: string }
         Returns: undefined

@@ -48,6 +48,19 @@ Deno.serve(async (req) => {
       user = authUser ?? null;
     }
 
+    // Referral credit only goes to a real account that is not the buyer.
+    let verifiedReferrerId: string | undefined;
+    if (
+      type === "purchase" && typeof referrer_id === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(referrer_id) &&
+      referrer_id !== user?.id
+    ) {
+      const { data: refData } = await supabase.auth.admin.getUserById(referrer_id);
+      const refEmail = refData?.user?.email?.trim().toLowerCase();
+      const buyerEmail = String(user?.email ?? guest_email ?? "").trim().toLowerCase();
+      if (refData?.user && (!refEmail || refEmail !== buyerEmail)) verifiedReferrerId = referrer_id;
+    }
+
     if (type === "purchase" && !user && !guest_email) {
       return new Response(JSON.stringify({ error: "Login OR guest email required to purchase" }), {
         status: 401,
@@ -89,6 +102,18 @@ Deno.serve(async (req) => {
 
       // Apply coupon discount if coupon_id provided (skip for guests — repurchase check needs user)
       if (coupon_id) {
+        // Staff who create coupons may not redeem them on their own purchases.
+        if (user?.id) {
+          const { data: couponStaff } = await supabase
+            .from("user_roles").select("role")
+            .eq("user_id", user.id).eq("role", "payments_manager").maybeSingle();
+          if (couponStaff) {
+            return new Response(
+              JSON.stringify({ error: "Coupon managers cannot use coupons on their own purchases." }),
+              { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+            );
+          }
+        }
         const { data: coupon } = await supabase
           .from("coupons")
           .select("id, discount_type, discount_value, min_order_amount, max_uses, used_count, is_active, expires_at, repurchase_only")
@@ -151,9 +176,9 @@ Deno.serve(async (req) => {
     }
 
     if (gateway === "razorpay") {
-      return await handleRazorpay(supabase, user, verifiedAmount, type, book_id, name, email, coupon_id, referrer_id, guest_email, guest_name);
+      return await handleRazorpay(supabase, user, verifiedAmount, type, book_id, name, email, coupon_id, verifiedReferrerId, guest_email, guest_name);
     }
-    return await handlePaypal(supabase, user, verifiedAmount, type, book_id, name, email, coupon_id, referrer_id, currency, guest_email, guest_name);
+    return await handlePaypal(supabase, user, verifiedAmount, type, book_id, name, email, coupon_id, verifiedReferrerId, currency, guest_email, guest_name);
   } catch (err) {
     console.error("create-order error:", err);
     return new Response(JSON.stringify({ error: "Internal server error" }), {

@@ -185,6 +185,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Chapter text is paid content: only admins and books managers may check it.
+    if (body.entity_type === "chapter" && !(isAdmin === true || isBooks === true)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Service client for writes (bypass RLS to also insert audit log)
     const svc = createClient(supabaseUrl, serviceKey);
 

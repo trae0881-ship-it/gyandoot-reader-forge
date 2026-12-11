@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
       user = authUser ?? null;
     }
 
-    const { gateway, order_id, payment_id, signature, type } = await req.json();
+    const { gateway, order_id, payment_id, signature, type, claim_token } = await req.json();
 
     if (!order_id || !type) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), {
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     if (gateway === "razorpay") {
       return await verifyRazorpay(supabase, user, order_id, payment_id, signature, type);
     } else if (gateway === "paypal") {
-      return await verifyPaypal(supabase, user, order_id, type);
+      return await verifyPaypal(supabase, user, order_id, type, claim_token);
     } else {
       return new Response(JSON.stringify({ error: "Unsupported gateway" }), {
         status: 400,
@@ -379,7 +379,7 @@ async function verifyRazorpay(
   );
 }
 
-async function verifyPaypal(supabase: any, user: any, orderId: string, type: string) {
+async function verifyPaypal(supabase: any, user: any, orderId: string, type: string, claimToken?: unknown) {
   const clientId = Deno.env.get("PAYPAL_CLIENT_ID")?.trim();
   const clientSecret = Deno.env.get("PAYPAL_CLIENT_SECRET")?.trim();
   if (!clientId || !clientSecret) {
@@ -399,8 +399,16 @@ async function verifyPaypal(supabase: any, user: any, orderId: string, type: str
   {
     const tbl = type === "purchase" ? "purchases" : "donations";
     const { data: pending } = await supabase
-      .from(tbl).select("status, user_id").eq("razorpay_order_id", orderId).maybeSingle();
-    const ownerOk = !(type === "purchase" && user) || !pending?.user_id || pending.user_id === user.id;
+      .from(tbl).select(type === "purchase" ? "status, user_id, claim_token" : "status, user_id")
+      .eq("razorpay_order_id", orderId).maybeSingle();
+    // Bind the order to its buyer: an account order needs that account's session,
+    // a guest order needs the secret claim token issued when it was created.
+    let ownerOk = true;
+    if (pending?.user_id) {
+      ownerOk = !!user && pending.user_id === user.id;
+    } else if (type === "purchase") {
+      ownerOk = !!pending?.claim_token && typeof claimToken === "string" && claimToken === pending.claim_token;
+    }
     if (!pending || pending.status === "completed" || !ownerOk) {
       return new Response(JSON.stringify({ error: "Order not found" }), {
         status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },

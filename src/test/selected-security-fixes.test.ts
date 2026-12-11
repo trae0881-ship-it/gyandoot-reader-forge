@@ -138,3 +138,28 @@ describe("selected receipt security fix", () => {
     });
   }
 });
+describe("PayPal orders are bound to their buyer", () => {
+  const order = "PAYPALORDER123";
+  const run = async (row: Row, user: unknown, token?: string) => {
+    const { admin } = database([{ razorpay_order_id: order, status: "pending", ...row }]);
+    const fetcher = vi.fn(async () => new Response("{}"));
+    const verifyPaypal = loadFunction("verify-payment", admin, fetcher, "verifyPaypal");
+    const res: Response = await verifyPaypal(admin, user, order, "purchase", token);
+    return { status: res.status, captured: fetcher.mock.calls.length > 0 };
+  };
+
+  it("rejects a guest order without its claim token", async () => {
+    expect(await run({ user_id: null, claim_token: "secret-token" }, null)).toEqual({ status: 404, captured: false });
+    expect(await run({ user_id: null, claim_token: "secret-token" }, null, "wrong")).toEqual({ status: 404, captured: false });
+  });
+
+  it("rejects an account order from a signed-out or different caller", async () => {
+    expect(await run({ user_id: victimId, claim_token: null }, null)).toEqual({ status: 404, captured: false });
+    expect(await run({ user_id: victimId, claim_token: null }, { id: otherId })).toEqual({ status: 404, captured: false });
+  });
+
+  it("lets the real buyer continue to capture", async () => {
+    expect((await run({ user_id: null, claim_token: "secret-token" }, null, "secret-token")).captured).toBe(true);
+    expect((await run({ user_id: victimId, claim_token: null }, { id: victimId })).captured).toBe(true);
+  });
+});

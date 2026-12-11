@@ -15,6 +15,7 @@ const PhoneOtpLogin = ({ channel }: Props) => {
   const navigate = useNavigate();
   const [phone, setPhone] = useState("+91");
   const [code, setCode] = useState("");
+  const [challengeId, setChallengeId] = useState("");
   const [stage, setStage] = useState<"phone" | "code">("phone");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -27,18 +28,19 @@ const PhoneOtpLogin = ({ channel }: Props) => {
     setSending(true);
     const { data, error } = await supabase.functions.invoke("phone-otp-send", { body: { recipient: phone, channel } });
     setSending(false);
-    if (error || (data as any)?.error) {
+    if (error || (data as any)?.error || typeof data?.challenge_id !== "string") {
       toast({ title: "Failed", description: (data as any)?.error || error?.message, variant: "destructive" });
       return;
     }
+    setChallengeId(data.challenge_id);
     setStage("code");
     toast({ title: "OTP sent", description: `Check your ${channel === "whatsapp" ? "WhatsApp" : "messages"}` });
   };
 
   const verify = async () => {
-    if (code.length !== 6) return;
+    if (code.length !== 6 || !challengeId) return;
     setVerifying(true);
-    const { data, error } = await supabase.functions.invoke("phone-otp-verify", { body: { recipient: phone, channel, code } });
+    const { data, error } = await supabase.functions.invoke("phone-otp-verify", { body: { recipient: phone, channel, code, challenge_id: challengeId } });
     if (error || (data as any)?.error) {
       setVerifying(false);
       toast({ title: "Verification failed", description: (data as any)?.error || error?.message, variant: "destructive" });

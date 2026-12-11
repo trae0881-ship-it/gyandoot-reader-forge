@@ -28,8 +28,8 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { recipient, channel, code } = await req.json();
-    if (!recipient || !channel || !code || !/^\d{6}$/.test(String(code))) {
+    const { recipient, channel, code, challenge_id } = await req.json();
+    if (typeof recipient !== "string" || !recipient || !["sms", "whatsapp", "email"].includes(channel) || !/^\d{6}$/.test(String(code)) || typeof challenge_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(challenge_id)) {
       return new Response(JSON.stringify({ error: "recipient, channel, and 6-digit code required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
@@ -37,7 +37,7 @@ serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
     const { data: otps } = await admin.from("phone_otps")
-      .select("*").eq("phone", normalized).eq("used", false)
+      .select("*").eq("id", challenge_id).eq("phone", normalized).eq("channel", channel).eq("used", false)
       .order("created_at", { ascending: false }).limit(1);
     const otp = otps?.[0];
     if (!otp) return new Response(JSON.stringify({ error: "No active OTP. Request a new one." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -57,7 +57,12 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Incorrect OTP" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    await admin.from("phone_otps").update({ used: true }).eq("id", otp.id);
+    const { data: claimed, error: claimError } = await admin.from("phone_otps")
+      .update({ used: true }).eq("id", otp.id).eq("used", false)
+      .gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
+    if (claimError || !claimed) {
+      return new Response(JSON.stringify({ error: "OTP no longer active. Request a new one." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Find or create user
     const email = channel === "email" ? normalized : phoneToSyntheticEmail(normalized);

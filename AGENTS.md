@@ -1,1 +1,4 @@
 Use `supabase/functions/_shared/book-blog-target.ts` to choose the least-recently-covered catalogue book for automated articles; one shared selector keeps independent scheduled writers consistent.- Build backend URLs from `VITE_SUPABASE_URL`, never from the project id; the same build must work on Lovable Cloud and the self-hosted Railway backend (`deploy/backend/`).
+- Scope phone OTP verification and attempt updates to a server-generated per-request challenge; sending a new code must not cancel another browser's challenge.
+- Escape all dynamic receipt HTML through the shared receipt encoder and keep claim links request-local to prevent email injection and cross-request leakage.
+- Purchase-history RPCs must require the requested user to equal the authenticated user, even when running as a security definer.

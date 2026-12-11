@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { normalizeCurrency, paypalAmount } from "../_shared/currency.ts";
 import { PAYPAL_API_BASE } from "../_shared/paypal.ts";
+import { escapeReceiptHtml } from "../_shared/receipt-html.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -87,6 +88,7 @@ async function sendReceipt(
     let bookTitle = "";
     let recipientEmail = user?.email || "";
     let recipientName = "";
+    let claimUrl = "https://gyandootnova.in/dashboard";
 
     if (type === "purchase") {
       const { data: purchase } = await supabase
@@ -112,9 +114,7 @@ async function sendReceipt(
       }
       // Attach claim URL for guest receipts
       if (purchase?.claim_token) {
-        (globalThis as any).__claimUrl = `https://gyandootnova.in/claim/${purchase.claim_token}`;
-      } else {
-        (globalThis as any).__claimUrl = "";
+        claimUrl = `https://gyandootnova.in/claim/${encodeURIComponent(purchase.claim_token)}`;
       }
     } else {
       const { data: donation } = await supabase
@@ -150,18 +150,18 @@ async function sendReceipt(
             <h1 style="color: #B71C1C; margin: 0; font-size: 28px;">📚 GyandootNova</h1>
             <p style="color: #666; margin-top: 5px;">Purchase Confirmation</p>
           </div>
-          <p>Namaste${recipientName ? ` ${recipientName}` : ""},</p>
+          <p>Namaste${recipientName ? ` ${escapeReceiptHtml(recipientName)}` : ""},</p>
           <p>Thank you for your purchase! Your book is now ready to read.</p>
           <div style="background: #FFF8E1; border-left: 4px solid #FBC02D; padding: 15px 20px; margin: 20px 0; border-radius: 4px;">
-            <p style="margin: 0 0 8px; font-weight: bold; color: #333;">📖 ${bookTitle}</p>
-            <p style="margin: 0; color: #555;">Amount: <strong>${money(amount, currencyCode)}</strong></p>
-            <p style="margin: 8px 0 0; color: #888; font-size: 13px;">Payment ID: ${paymentId}</p>
+            <p style="margin: 0 0 8px; font-weight: bold; color: #333;">📖 ${escapeReceiptHtml(bookTitle)}</p>
+            <p style="margin: 0; color: #555;">Amount: <strong>${escapeReceiptHtml(money(amount, currencyCode))}</strong></p>
+            <p style="margin: 8px 0 0; color: #888; font-size: 13px;">Payment ID: ${escapeReceiptHtml(paymentId)}</p>
             <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Date: ${date}</p>
-            <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Gateway: ${gateway.charAt(0).toUpperCase() + gateway.slice(1)}</p>
+            <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Gateway: ${escapeReceiptHtml(gateway.charAt(0).toUpperCase() + gateway.slice(1))}</p>
           </div>
           <p>You can start reading your book anytime by visiting your library.</p>
           <div style="text-align: center; margin-top: 25px;">
-            <a href="${(globalThis as any).__claimUrl || "https://gyandootnova.in/dashboard"}" style="background: #B71C1C; color: white; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: bold;">Access Your Book</a>
+            <a href="${escapeReceiptHtml(claimUrl)}" style="background: #B71C1C; color: white; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: bold;">Access Your Book</a>
           </div>
 
           <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;" />
@@ -173,13 +173,13 @@ async function sendReceipt(
             <h1 style="color: #B71C1C; margin: 0; font-size: 28px;">🙏 GyandootNova</h1>
             <p style="color: #666; margin-top: 5px;">Donation Receipt</p>
           </div>
-          <p>Namaste${recipientName ? ` ${recipientName}` : ""},</p>
+          <p>Namaste${recipientName ? ` ${escapeReceiptHtml(recipientName)}` : ""},</p>
           <p>Thank you for your generous donation! Your kindness helps spread spiritual knowledge to seekers everywhere.</p>
           <div style="background: #E8F5E9; border-left: 4px solid #4CAF50; padding: 15px 20px; margin: 20px 0; border-radius: 4px;">
-            <p style="margin: 0 0 8px; font-weight: bold; color: #333;">❤️ Donation Amount: <strong>${money(amount, currencyCode)}</strong></p>
-            <p style="margin: 8px 0 0; color: #888; font-size: 13px;">Payment ID: ${paymentId}</p>
+            <p style="margin: 0 0 8px; font-weight: bold; color: #333;">❤️ Donation Amount: <strong>${escapeReceiptHtml(money(amount, currencyCode))}</strong></p>
+            <p style="margin: 8px 0 0; color: #888; font-size: 13px;">Payment ID: ${escapeReceiptHtml(paymentId)}</p>
             <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Date: ${date}</p>
-            <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Gateway: ${gateway.charAt(0).toUpperCase() + gateway.slice(1)}</p>
+            <p style="margin: 4px 0 0; color: #888; font-size: 13px;">Gateway: ${escapeReceiptHtml(gateway.charAt(0).toUpperCase() + gateway.slice(1))}</p>
           </div>
           <p>May your generosity bring blessings and light into your life. 🙏</p>
           <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;" />

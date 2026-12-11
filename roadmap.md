@@ -1,3 +1,4 @@
 - [x] Soften the light-background brightness across the site.
+- [ ] Fix the six selected security findings: isolate OTP challenges, escape receipts, protect purchase history, and confirm restrictions on MySQL destinations and referral commissions.
 - [x] Ground automated blog articles in rotating catalogue books and link each article to its source book.
 - [ ] Confirm a generated article reaches the live blog (blocked while Lovable Cloud is still starting).- [x] Railway deploy kit for frontend + self-hosted backend (DEPLOY_RAILWAY.md); live Railway deploy must be done by the owner.

@@ -189,15 +189,15 @@ serve(async (req) => {
     const code_hash = await sha256(code);
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    // Invalidate previous
-    await admin.from("phone_otps").update({ used: true }).eq("phone", normalized).eq("used", false);
-    const { error: insErr } = await admin.from("phone_otps").insert({ phone: normalized, channel, code_hash, expires_at });
+    // A new request must never invalidate another browser's pending challenge.
+    const challenge_id = crypto.randomUUID();
+    const { error: insErr } = await admin.from("phone_otps").insert({ id: challenge_id, phone: normalized, channel, code_hash, expires_at });
     if (insErr) throw insErr;
 
     const cfg = await decryptConfig((prov.config_json || {}) as Record<string, unknown>);
     await dispatch(prov.provider_name, channel, cfg, normalized, code);
 
-    return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ success: true, challenge_id }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("phone-otp-send:", e);
     return new Response(JSON.stringify({ error: "Could not send OTP. Please try again." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });

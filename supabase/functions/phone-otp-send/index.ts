@@ -30,6 +30,10 @@ async function sha256(t: string) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Site-wide ceilings on codes sent through the paid providers.
+const OTP_MAX_PER_10_MIN = 40;
+const OTP_MAX_PER_DAY = 400;
+
 function normPhone(p: string) {
   const s = p.replace(/[^\d+]/g, "");
   return s.startsWith("+") ? s : `+${s}`;
@@ -165,17 +169,35 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "recipient and valid channel required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const normalized = channel === "email" ? String(recipient).trim().toLowerCase() : normPhone(recipient);
+    const normalized = channel === "email" ? String(recipient).trim().toLowerCase() : normPhone(String(recipient));
+
+    // Only well-formed recipients ever reach a paid provider.
+    const validRecipient = channel === "email"
+      ? normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized)
+      : /^\+[1-9]\d{7,14}$/.test(normalized);
+    if (!validRecipient) {
+      return new Response(JSON.stringify({ error: "Enter a valid phone number or email address." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
-    // Rate limit: max 3 in last 10 min for this recipient
-    const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { count } = await admin.from("phone_otps")
-      .select("id", { count: "exact", head: true })
-      .eq("phone", normalized).gte("created_at", since);
-    if ((count ?? 0) >= 3) {
-      return new Response(JSON.stringify({ error: "Too many OTP requests. Try again in 10 minutes." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // Spending caps: per recipient (3 / 10 min, 8 / day) and for the whole site
+    // (OTP_MAX_PER_10_MIN / OTP_MAX_PER_DAY), so the public form cannot run up provider bills.
+    const now = Date.now();
+    const since10 = new Date(now - 10 * 60 * 1000).toISOString();
+    const sinceDay = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const sent = async (since: string, onlyRecipient: boolean) => {
+      let q = admin.from("phone_otps").select("id", { count: "exact", head: true }).gte("created_at", since);
+      if (onlyRecipient) q = q.eq("phone", normalized);
+      const { count } = await q;
+      return count ?? 0;
+    };
+    const tooMany = (error: string) =>
+      new Response(JSON.stringify({ error }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (await sent(since10, true) >= 3) return tooMany("Too many OTP requests. Try again in 10 minutes.");
+    if (await sent(sinceDay, true) >= 8) return tooMany("Too many OTP requests today. Try again tomorrow.");
+    if (await sent(since10, false) >= OTP_MAX_PER_10_MIN || await sent(sinceDay, false) >= OTP_MAX_PER_DAY) {
+      return tooMany("Sign-in codes are temporarily unavailable. Please try again later or use another sign-in method.");
     }
 
     // Get active provider for channel

@@ -7,3 +7,4 @@ Use `supabase/functions/_shared/book-blog-target.ts` to choose the least-recentl
 - Enforce the staff sign-in code on the server with `public.staff_otp_verified()` in RLS; the browser's `admin_otp_verified` flag is only a hint.
 - `verify-payment` captures a PayPal order only for its buyer: the owning account's session, or the guest order's claim token.
 - Referral credit and approval are server decisions: `create-order` validates the referrer, only `verify-payment` inserts `referrals`, and only admins may set `posts.approval_status = 'approved'`.
+- Public sign-in code sending validates the recipient and stays under per-recipient and site-wide ceilings (`OTP_MAX_PER_10_MIN`, `OTP_MAX_PER_DAY`) so the open form cannot run up provider bills.

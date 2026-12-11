@@ -163,3 +163,28 @@ describe("PayPal orders are bound to their buyer", () => {
     expect((await run({ user_id: victimId, claim_token: null }, { id: victimId })).captured).toBe(true);
   });
 });
+
+describe("sign-in codes cannot be sent without limit", () => {
+  const send = async (rows: Row[], body: Row) => {
+    const db = database(rows);
+    const fetcher = vi.fn(async () => new Response("{}"));
+    const handler = loadFunction("phone-otp-send", db.admin, fetcher);
+    const res = await handler(new Request("https://example.invalid", { method: "POST", body: JSON.stringify(body) }));
+    return { status: res.status, sent: fetcher.mock.calls.length, stored: db.mutations.length };
+  };
+
+  it("rejects a malformed recipient before any message is sent", async () => {
+    expect(await send([], { recipient: "not-an-email", channel: "email" })).toEqual({ status: 400, sent: 0, stored: 0 });
+    expect(await send([], { recipient: "12", channel: "sms" })).toEqual({ status: 400, sent: 0, stored: 0 });
+  });
+
+  it("stops sending once the site-wide limit is reached", async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ({ id: String(i), phone: `+9190000000${String(i).padStart(2, "0")}` }));
+    expect(await send(rows, { recipient: "+919812345678", channel: "sms" })).toEqual({ status: 429, sent: 0, stored: 0 });
+  });
+
+  it("stops after three codes to the same recipient", async () => {
+    const rows = [1, 2, 3].map(i => ({ id: String(i), phone: "+919812345678" }));
+    expect(await send(rows, { recipient: "+919812345678", channel: "sms" })).toEqual({ status: 429, sent: 0, stored: 0 });
+  });
+});

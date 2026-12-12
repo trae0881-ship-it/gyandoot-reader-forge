@@ -1134,7 +1134,7 @@ const Books = () => {
               }}
             >
               <div className="flex flex-wrap items-center gap-2 md:gap-3">
-                <div className="relative min-w-[220px] flex-1">
+                <div className="relative min-w-0 flex-1 basis-52">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: T.textMuted }} />
                   <Input
                     value={search}
@@ -1153,7 +1153,7 @@ const Books = () => {
                   <FilterSelect value={rating} onChange={setRating} options={RATINGS} />
                 </div>
 
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
                   <CurrencySelector compact />
                   <FilterSelect value={sort} onChange={setSort} options={SORTS} accent />
 

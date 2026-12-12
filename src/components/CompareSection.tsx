@@ -39,17 +39,17 @@ export default function CompareSection() {
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="text-left p-3 md:p-4 font-semibold">Feature</th>
-                <th className="p-3 md:p-4 font-serif font-bold text-primary text-center whitespace-nowrap">
+                <th className="text-left p-2 sm:p-3 md:p-4 font-semibold">Feature</th>
+                <th className="p-2 sm:p-3 md:p-4 font-serif font-bold text-primary text-center text-xs sm:text-sm sm:whitespace-nowrap">
                   GyandootNova
                 </th>
-                <th className="p-3 md:p-4 font-semibold text-muted-foreground text-center whitespace-nowrap">
+                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">
                   Printed Book
                 </th>
-                <th className="p-3 md:p-4 font-semibold text-muted-foreground text-center whitespace-nowrap">
+                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">
                   PDF
                 </th>
               </tr>
@@ -57,14 +57,14 @@ export default function CompareSection() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.feature} className="border-b border-border last:border-0">
-                  <td className="p-3 md:p-4 font-medium text-foreground/90">{r.feature}</td>
-                  <td className="p-3 md:p-4 text-center bg-primary/[0.04]">
+                  <td className="p-2 sm:p-3 md:p-4 font-medium text-foreground/90">{r.feature}</td>
+                  <td className="p-2 sm:p-3 md:p-4 text-center bg-primary/[0.04]">
                     <Cell ok={r.us} />
                   </td>
-                  <td className="p-3 md:p-4 text-center">
+                  <td className="p-2 sm:p-3 md:p-4 text-center">
                     <Cell ok={r.print} />
                   </td>
-                  <td className="p-3 md:p-4 text-center">
+                  <td className="p-2 sm:p-3 md:p-4 text-center">
                     <Cell ok={r.pdf} />
                   </td>
                 </tr>

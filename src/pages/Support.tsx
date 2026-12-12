@@ -100,7 +100,7 @@ const Support = () => {
         </section>
 
         <section className="grid md:grid-cols-2 gap-8">
-          <div className="p-8 bg-muted/50 rounded-xl">
+          <div className="min-w-0 p-5 sm:p-8 bg-muted/50 rounded-xl">
             <h2 className="font-serif text-xl font-bold text-foreground mb-3">Browse FAQ</h2>
             <p className="text-sm text-muted-foreground mb-4">
               Most common questions are answered in our FAQ section.
@@ -109,16 +109,16 @@ const Support = () => {
               <Link to="/faq">Go to FAQ</Link>
             </Button>
           </div>
-          <div className="p-8 bg-muted/50 rounded-xl">
+          <div className="min-w-0 p-5 sm:p-8 bg-muted/50 rounded-xl">
             <h2 className="font-serif text-xl font-bold text-foreground mb-3">Contact Support</h2>
             <p className="text-sm text-muted-foreground mb-4">
               Can't find what you're looking for? Reach out directly.
             </p>
             <a
               href="mailto:gyandootnova57@gmail.com"
-              className="inline-flex items-center gap-2 text-primary font-semibold hover:underline"
+              className="inline-flex max-w-full items-center gap-2 break-all text-primary font-semibold hover:underline"
             >
-              <Mail className="h-4 w-4" /> gyandootnova57@gmail.com
+              <Mail className="h-4 w-4 shrink-0" /> gyandootnova57@gmail.com
             </a>
           </div>
         </section>

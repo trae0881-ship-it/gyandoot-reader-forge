@@ -290,6 +290,17 @@
     vertical-align: top;
     position: relative;
     min-width: 2em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Long words in headings wrap instead of running off narrow screens */
+  h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 380px) {
+    h1 {
+      font-size: clamp(1.6rem, 8.5vw, 2.25rem) !important;
+    }
   }
   .rte-content th,
   .prose th {

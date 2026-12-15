@@ -20,7 +20,7 @@ const CurrencySelector = ({ className, compact }: Props) => {
   return (
     <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
       <SelectTrigger
-        className={className ?? (compact ? "h-8 w-[104px] text-xs" : "h-9 w-[190px] text-sm")}
+        className={className ?? (compact ? "h-8 w-[104px] max-w-full text-xs" : "h-9 w-full max-w-[190px] text-sm")}
         aria-label="Select currency"
       >
         <SelectValue />

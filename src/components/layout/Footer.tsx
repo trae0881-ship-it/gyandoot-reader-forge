@@ -64,7 +64,7 @@ const Footer = () => {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link to="/" className="group flex items-center gap-3 mb-4" aria-label="GyandootNova homepage">
+            <Link to="/" className="group flex flex-wrap items-center gap-3 mb-4" aria-label="GyandootNova homepage">
               <div className="relative h-11 w-11 shrink-0">
                 <div className="absolute inset-0 rounded-full bg-gradient-gold opacity-70 blur-md" />
                 <img
@@ -201,7 +201,7 @@ const Footer = () => {
 
             <div className="mt-4 flex items-start gap-2">
               <Mail className="h-4 w-4 text-secondary mt-0.5" />
-              <p className="text-sm text-background/70">gyandootnova57@gmail.com</p>
+              <p className="min-w-0 break-all text-sm text-background/70">gyandootnova57@gmail.com</p>
             </div>
           </div>
         </div>

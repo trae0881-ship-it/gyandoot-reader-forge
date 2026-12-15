@@ -136,13 +136,13 @@ export default function EmailLeadCapture() {
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 px-2 py-2 backdrop-blur-sm animate-in fade-in sm:px-4"
       role="dialog"
       aria-modal="true"
       onClick={close}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl border border-primary/20 animate-in zoom-in-95"
+        className="relative max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-primary/20 bg-card p-3 shadow-2xl animate-in zoom-in-95 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button

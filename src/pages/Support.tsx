@@ -68,7 +68,7 @@ const Support = () => {
           ))}
         </section>
 
-        <section className="mb-8 rounded-xl border border-border bg-card p-8">
+        <section className="mb-8 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-8">
           <h2 className="font-serif text-xl font-bold text-foreground mb-2">WhatsApp पर तुरंत सहायता</h2>
           <p className="text-sm text-muted-foreground mb-4">
             अपनी book चुनिए — WhatsApp message में book का नाम अपने आप जुड़ जाएगा, ताकि हम तुरंत सही मदद कर सकें।

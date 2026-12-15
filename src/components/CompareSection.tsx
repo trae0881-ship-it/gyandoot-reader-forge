@@ -38,35 +38,43 @@ export default function CompareSection() {
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+        <div className="space-y-3 min-[480px]:hidden">
+          {rows.map((r) => (
+            <article key={r.feature} className="rounded-xl border border-border bg-card p-3 shadow-sm">
+              <h3 className="text-sm font-semibold text-foreground">{r.feature}</h3>
+              <dl className="mt-3 space-y-2 text-xs">
+                {[
+                  ["GyandootNova", r.us],
+                  ["Printed Book", r.print],
+                  ["PDF", r.pdf],
+                ].map(([label, ok]) => (
+                  <div key={label as string} className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd><Cell ok={ok as boolean} /></dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-sm min-[480px]:block">
           <table className="w-full text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
                 <th className="text-left p-2 sm:p-3 md:p-4 font-semibold">Feature</th>
-                <th className="p-2 sm:p-3 md:p-4 font-serif font-bold text-primary text-center text-xs sm:text-sm sm:whitespace-nowrap">
-                  GyandootNova
-                </th>
-                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">
-                  Printed Book
-                </th>
-                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">
-                  PDF
-                </th>
+                <th className="p-2 sm:p-3 md:p-4 font-serif font-bold text-primary text-center text-xs sm:text-sm sm:whitespace-nowrap">GyandootNova</th>
+                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">Printed Book</th>
+                <th className="p-2 sm:p-3 md:p-4 font-semibold text-muted-foreground text-center text-xs sm:text-sm sm:whitespace-nowrap">PDF</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.feature} className="border-b border-border last:border-0">
                   <td className="p-2 sm:p-3 md:p-4 font-medium text-foreground/90">{r.feature}</td>
-                  <td className="p-2 sm:p-3 md:p-4 text-center bg-primary/[0.04]">
-                    <Cell ok={r.us} />
-                  </td>
-                  <td className="p-2 sm:p-3 md:p-4 text-center">
-                    <Cell ok={r.print} />
-                  </td>
-                  <td className="p-2 sm:p-3 md:p-4 text-center">
-                    <Cell ok={r.pdf} />
-                  </td>
+                  <td className="p-2 sm:p-3 md:p-4 text-center bg-primary/[0.04]"><Cell ok={r.us} /></td>
+                  <td className="p-2 sm:p-3 md:p-4 text-center"><Cell ok={r.print} /></td>
+                  <td className="p-2 sm:p-3 md:p-4 text-center"><Cell ok={r.pdf} /></td>
                 </tr>
               ))}
             </tbody>

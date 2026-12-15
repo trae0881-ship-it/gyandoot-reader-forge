@@ -173,7 +173,7 @@ const OurStory = () => {
                   className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-transparent to-transparent"
                 />
               </div>
-              <div className="absolute -bottom-6 -left-6 hidden md:flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-5 py-4 shadow-card">
+              <div className="absolute -bottom-6 left-0 hidden md:flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-5 py-4 shadow-card lg:-left-6">
                 <Star className="h-5 w-5 text-primary fill-primary/40" />
                 <div>
                   <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">A quiet home</p>

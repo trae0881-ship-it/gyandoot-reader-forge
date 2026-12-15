@@ -302,6 +302,32 @@
       font-size: clamp(1.6rem, 8.5vw, 2.25rem) !important;
     }
   }
+
+  /* Ultra-narrow embeds and split-screen panes (down to 160px). Content stacks,
+     long addresses wrap, and controls retain their own box instead of pushing
+     the whole page sideways. Ordinary phone and desktop layouts are unchanged. */
+  @media (max-width: 240px) {
+    .container { padding-left: 0.5rem; padding-right: 0.5rem; }
+    #root * { min-width: 0; max-width: 100%; }
+    #root :where(p, a, span, li, td, th, button, label) { overflow-wrap: anywhere; }
+    #root .whitespace-nowrap { white-space: normal; }
+    #root [role="tablist"] { height: auto; }
+    #root [class*="grid-cols-"],
+    [role="dialog"] [class*="grid-cols-"] { grid-template-columns: minmax(0, 1fr) !important; }
+    [role="dialog"] * { min-width: 0; max-width: 100%; }
+    [role="dialog"] :where(p, a, span, li, td, th, button, label) { overflow-wrap: anywhere; }
+    [role="dialog"] .whitespace-nowrap { white-space: normal; }
+    #root :where(.p-5, .p-6, .p-7, .p-8, .p-10, .p-12) { padding: 0.75rem; }
+    #root :where(.px-3, .px-4, .px-5, .px-6, .px-7, .px-8) {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    #root :where(.py-16, .py-20, .py-24, .py-28, .py-32) {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+    #root h2 { font-size: clamp(1.35rem, 9vw, 1.8rem) !important; }
+  }
   .rte-content th,
   .prose th {
     background: hsl(var(--muted));

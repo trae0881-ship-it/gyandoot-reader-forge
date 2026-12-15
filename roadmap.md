@@ -1,3 +1,4 @@
+- [ ] Make every public, account, admin and reader screen usable without page-level horizontal overflow from 160×160 through desktop sizes; verify with browser scans.
 - [x] Soften the light-background brightness across the site.
 - [x] Isolate OTP challenges, preserve existing codes, escape receipts, and protect purchase history; six tests passed and owner/non-owner access verified with signed-in test accounts.
 - [x] Restrict MySQL destinations to the server saved as the MYSQL_HOST secret.

@@ -669,7 +669,7 @@ const BookReader = () => {
             onClick={() => setShowTOC(false)}
           />
           {/* Drawer */}
-          <aside className={`fixed top-0 left-0 z-[56] h-full w-72 shadow-2xl flex flex-col ${darkMode ? "bg-gray-900 border-r border-gray-700" : "bg-background border-r border-border"}`}>
+          <aside className={`fixed top-0 left-0 z-[56] h-full w-full max-w-72 shadow-2xl flex flex-col ${darkMode ? "bg-gray-900 border-r border-gray-700" : "bg-background border-r border-border"}`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b ${darkMode ? "border-gray-700" : "border-border"}`}>
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Table of Contents</p>
@@ -734,8 +734,8 @@ const BookReader = () => {
       )}
 
       {/* Toolbar */}
-      <div className={`sticky top-0 z-40 border-b px-4 py-2 ${toolbarClass}`}>
-        <div className="mx-auto flex max-w-4xl items-center justify-between">
+      <div className={`reader-toolbar sticky top-0 z-40 border-b px-2 py-2 sm:px-4 ${toolbarClass}`}>
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-1">
           <div className="flex items-center gap-1">
             {/* TOC button */}
             <Button
@@ -751,7 +751,7 @@ const BookReader = () => {
               <Link to={`/books/${slug}`}><ArrowLeft className="mr-1 h-4 w-4" /><span className="hidden sm:inline">{book.title}</span></Link>
             </Button>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setFontSize((s) => Math.max(14, s - 2))}><Minus className="h-4 w-4" /></Button>
             <span className="text-xs w-6 text-center">{fontSize}</span>
             <Button variant="ghost" size="icon" onClick={() => setFontSize((s) => Math.min(28, s + 2))}><Plus className="h-4 w-4" /></Button>

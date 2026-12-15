@@ -169,7 +169,7 @@ const AdminLayout = () => {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-4 overflow-y-auto">
+            <SheetContent side="left" className="w-full max-w-72 overflow-y-auto p-3 sm:p-4">
               <SheetTitle className="sr-only">Admin navigation</SheetTitle>
               <div className="mb-4">
                 <Link to="/" className="flex items-center gap-2" onClick={() => setMobileNavOpen(false)}>
@@ -198,7 +198,7 @@ const AdminLayout = () => {
           </Button>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-x-auto">
+        <main className="min-w-0 flex-1 overflow-x-auto p-3 sm:p-6 md:p-8">
           <Outlet />
         </main>
       </div>

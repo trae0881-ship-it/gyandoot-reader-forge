@@ -537,7 +537,7 @@ const BookCarousel = ({
           className="scrollbar-hide -mx-4 flex gap-5 overflow-x-auto px-4 pb-3 snap-x snap-mandatory md:gap-6 lg:gap-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {books.map((b) => (
-            <div key={b.id} className="w-[240px] shrink-0 snap-start sm:w-[260px]">
+            <div key={b.id} className="w-[calc(100vw-3rem)] max-w-[240px] shrink-0 snap-start sm:w-[260px] sm:max-w-none">
               {render(b)}
             </div>
           ))}
@@ -1403,7 +1403,7 @@ const FilterSelect = ({
 }) => (
   <Select value={value} onValueChange={onChange}>
     <SelectTrigger
-      className="h-11 min-w-[140px] rounded-xl border-0 bg-white text-sm font-medium shadow-none"
+      className="h-11 w-full min-w-0 rounded-xl border-0 bg-white text-sm font-medium shadow-none sm:w-auto sm:min-w-[140px]"
       style={{
         boxShadow: `inset 0 0 0 1px ${T.border}`,
         color: accent ? T.text : T.text,

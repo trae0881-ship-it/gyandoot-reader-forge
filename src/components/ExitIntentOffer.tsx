@@ -48,13 +48,13 @@ export default function ExitIntentOffer() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-2 py-2 backdrop-blur-sm animate-in fade-in sm:px-4"
       onClick={() => setOpen(false)}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl border-2 border-secondary/40 animate-in zoom-in-95"
+        className="relative max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-secondary/40 bg-card p-3 shadow-2xl animate-in zoom-in-95 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button

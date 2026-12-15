@@ -117,13 +117,13 @@ const Header = () => {
         <div className="flex items-center gap-1 shrink-0">
           {/* Search */}
           {searchOpen ? (
-            <form onSubmit={handleSearch} className="flex items-center gap-1" role="search" aria-label="Site search">
+            <form onSubmit={handleSearch} className="absolute inset-x-2 top-[68px] z-10 flex items-center gap-1 rounded-md border border-border bg-background p-2 shadow-lg sm:static sm:inset-auto sm:top-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none" role="search" aria-label="Site search">
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
                 aria-label="Search books"
-                className="h-8 w-24 sm:w-32 xl:w-40"
+                className="h-8 min-w-0 flex-1 sm:w-32 sm:flex-none xl:w-40"
                 autoFocus
               />
               <Button type="submit" size="icon" variant="ghost" className="h-8 w-8" aria-label="Submit search">

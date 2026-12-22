@@ -102,12 +102,20 @@ Deno.serve(async (req) => {
 
       // Apply coupon discount if coupon_id provided (skip for guests — repurchase check needs user)
       if (coupon_id) {
-        // Staff who create coupons may not redeem them on their own purchases.
-        if (user?.id) {
+        // Coupons are for signed-in buyers only; guest checkout always pays the listed price.
+        if (!user?.id) {
+          return new Response(
+            JSON.stringify({ error: "Please sign in to use a coupon." }),
+            { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+        // Staff who can create or target coupons (admins and payments managers)
+        // may not redeem them on their own purchases.
+        {
           const { data: couponStaff } = await supabase
             .from("user_roles").select("role")
-            .eq("user_id", user.id).eq("role", "payments_manager").maybeSingle();
-          if (couponStaff) {
+            .eq("user_id", user.id).in("role", ["admin", "payments_manager"]).limit(1);
+          if (couponStaff && couponStaff.length > 0) {
             return new Response(
               JSON.stringify({ error: "Coupon managers cannot use coupons on their own purchases." }),
               { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },

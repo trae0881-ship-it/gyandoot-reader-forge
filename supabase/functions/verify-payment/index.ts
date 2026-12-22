@@ -245,45 +245,67 @@ async function verifyRazorpay(
     });
   }
 
-  // Verify the actual captured amount + currency with Razorpay (never trust the client).
+  // Confirm with Razorpay that the money was actually captured for this order,
+  // amount and currency (never trust the client). Anything unconfirmed is refused.
   const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-  if (keyId) {
+  const rzpAuth = { Authorization: "Basic " + btoa(`${keyId}:${keySecret}`) };
+  const notConfirmed = (status: number, error: string) =>
+    new Response(JSON.stringify({ error }), {
+      status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  let pay: any = null;
+  try {
+    const payRes = keyId
+      ? await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, { headers: rzpAuth })
+      : null;
+    if (payRes?.ok) pay = await payRes.json();
+  } catch (e) {
+    console.warn("Razorpay payment fetch failed:", e);
+  }
+  if (!pay) return notConfirmed(503, "Payment could not be confirmed yet. Please try again in a moment.");
+
+  const expectedTable = type === "purchase" ? "purchases" : "donations";
+  const { data: row } = await supabase
+    .from(expectedTable)
+    .select("amount, currency")
+    .eq("razorpay_order_id", orderId)
+    .maybeSingle();
+  const expectedAmount = Number(row?.amount ?? 0);
+  const expectedCurrency = normalizeCurrency(row?.currency ?? "INR");
+
+  const orderMatches = pay?.order_id === orderId;
+  const currencyMatches = String(pay?.currency ?? "").toUpperCase() === expectedCurrency;
+  const amountMatches = expectedAmount > 0
+    ? Number(pay?.amount) === Math.round(expectedAmount * 100)
+    : true;
+
+  // An authorized payment only holds the money. Capture it now; access is granted only once captured.
+  if (pay?.status === "authorized" && orderMatches && currencyMatches && amountMatches) {
     try {
-      const payRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {
-        headers: { Authorization: "Basic " + btoa(`${keyId}:${keySecret}`) },
+      const capRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}/capture`, {
+        method: "POST",
+        headers: { ...rzpAuth, "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: pay.amount, currency: pay.currency }),
       });
-      if (payRes.ok) {
-        const pay = await payRes.json();
-        const expectedTable = type === "purchase" ? "purchases" : "donations";
-        const { data: row } = await supabase
-          .from(expectedTable)
-          .select("amount, currency")
-          .eq("razorpay_order_id", orderId)
-          .maybeSingle();
-        const expectedAmount = Number(row?.amount ?? 0);
-        const expectedCurrency = normalizeCurrency(row?.currency ?? "INR");
-
-        const orderMatches = pay?.order_id === orderId;
-        const currencyMatches = String(pay?.currency ?? "").toUpperCase() === expectedCurrency;
-        const amountMatches = expectedAmount > 0
-          ? Number(pay?.amount) === Math.round(expectedAmount * 100)
-          : true;
-        const captured = pay?.status === "captured" || pay?.status === "authorized";
-
-        if (!orderMatches || !currencyMatches || !amountMatches || !captured) {
-          console.error("Razorpay payment mismatch", {
-            orderId, paymentId, expectedAmount, expectedCurrency,
-            got: { order_id: pay?.order_id, amount: pay?.amount, currency: pay?.currency, status: pay?.status },
-          });
-          return new Response(JSON.stringify({ error: "Payment verification failed" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
+      if (capRes.ok) {
+        pay = await capRes.json();
+      } else {
+        // It may have been captured automatically in the meantime: read it again.
+        const again = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, { headers: rzpAuth });
+        if (again.ok) pay = await again.json();
       }
     } catch (e) {
-      console.warn("Razorpay payment fetch failed, relying on signature only:", e);
+      console.warn("Razorpay capture failed:", e);
     }
+  }
+  const captured = pay?.status === "captured";
+
+  if (!orderMatches || !currencyMatches || !amountMatches || !captured) {
+    console.error("Razorpay payment mismatch", {
+      orderId, paymentId, expectedAmount, expectedCurrency,
+      got: { order_id: pay?.order_id, amount: pay?.amount, currency: pay?.currency, status: pay?.status },
+    });
+    return notConfirmed(400, "Payment verification failed");
   }
 
   const table = type === "purchase" ? "purchases" : "donations";

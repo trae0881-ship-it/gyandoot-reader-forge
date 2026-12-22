@@ -14,6 +14,7 @@ const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const ADMIN_EMAIL = "am123allindiafree@gmail.com";
+const MAX_ALERTS_PER_HOUR = 5;
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -98,8 +99,28 @@ Deno.serve(async (req) => {
     const userAgent = (req.headers.get("user-agent") || "").slice(0, 300);
 
     const sb = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const fingerprint = await sha1(`${message}|${route}|${stack.split("\n")[1] ?? ""}`);
+
+    // A report is keyed to its reporter (the signed-in account, else the network address),
+    // so a caller can only ever match and bump a report it filed itself.
+    let reporterId: string | null = null;
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (token) {
+      try {
+        const { data } = await sb.auth.getUser(token);
+        reporterId = data?.user?.id ?? null;
+      } catch { /* anonymous report */ }
+    }
+    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+      || req.headers.get("x-real-ip") || "unknown";
+    const reporter = reporterId ? `user:${reporterId}` : `ip:${ip}`;
+    const fingerprint = await sha1(`${reporter}|${message}|${route}|${stack.split("\n")[1] ?? ""}`);
     const autoFix = knownAutoFix(message);
+
+    // Site-wide ceiling on alerts, so repeated reports cannot flood the admin inbox or AI usage.
+    const { count: recentAlerts } = await sb.from("app_errors")
+      .select("id", { count: "exact", head: true })
+      .gte("emailed_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    const alertsAllowed = (recentAlerts ?? 0) < MAX_ALERTS_PER_HOUR;
 
     const { data: existing } = await sb.from("app_errors").select("*").eq("fingerprint", fingerprint).maybeSingle();
 
@@ -107,7 +128,7 @@ Deno.serve(async (req) => {
       const occurrences = (existing.occurrences ?? 1) + 1;
       await sb.from("app_errors").update({ occurrences, last_seen_at: new Date().toISOString() }).eq("id", existing.id);
       // Re-alert only if a known fix does not exist and it keeps happening.
-      const shouldEmail = !autoFix && !existing.emailed_at;
+      const shouldEmail = alertsAllowed && !autoFix && !existing.emailed_at;
       if (shouldEmail) {
         const diagnosis = existing.ai_diagnosis ?? (await aiDiagnose(message, stack, route));
         const sent = await emailAdmin({ ...existing, occurrences, message, stack, route, auto_fix: autoFix }, diagnosis);
@@ -121,18 +142,19 @@ Deno.serve(async (req) => {
     }
 
     let diagnosis: string | null = null;
-    if (!autoFix) diagnosis = await aiDiagnose(message, stack, route);
+    if (!autoFix && alertsAllowed) diagnosis = await aiDiagnose(message, stack, route);
 
     const { data: inserted } = await sb.from("app_errors").insert({
       fingerprint, message, stack, route, source,
       user_agent: userAgent,
+      user_id: reporterId,
       auto_fix: autoFix,
       ai_diagnosis: diagnosis,
       needs_ai: !autoFix,
       status: autoFix ? "auto_fixed" : "open",
     }).select().single();
 
-    if (!autoFix) {
+    if (!autoFix && alertsAllowed && inserted) {
       const sent = await emailAdmin({ ...inserted, message, stack, route, occurrences: 1, auto_fix: null }, diagnosis);
       if (sent) await sb.from("app_errors").update({ emailed_at: new Date().toISOString() }).eq("id", inserted!.id);
     }

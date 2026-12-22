@@ -8,3 +8,7 @@ Use `supabase/functions/_shared/book-blog-target.ts` to choose the least-recentl
 - `verify-payment` captures a PayPal order only for its buyer: the owning account's session, or the guest order's claim token.
 - Referral credit and approval are server decisions: `create-order` validates the referrer, only `verify-payment` inserts `referrals`, and only admins may set `posts.approval_status = 'approved'`.
 - Public sign-in code sending validates the recipient and stays under per-recipient and site-wide ceilings (`OTP_MAX_PER_10_MIN`, `OTP_MAX_PER_DAY`) so the open form cannot run up provider bills.
+- Coupons apply only to a signed-in buyer who holds no `admin` or `payments_manager` role; `create-order` rejects guest and staff coupon use so discounts cannot be self-issued.
+- `verify-payment` completes a Razorpay purchase only after Razorpay reports the payment `captured` for the stored order, amount and currency; an unconfirmed payment is refused, never assumed.
+- `app-error-report` keys each report to its reporter (account, else network address), so the public intake can never modify another visitor's row.
+- Originality scores and `approved` status are written only by server checks or admins (triggers on `posts` and `book_chapters`); staff reads and writes of `purchases` require `staff_otp_verified()`.

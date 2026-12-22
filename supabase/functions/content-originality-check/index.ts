@@ -192,6 +192,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Articles belong to admins and SEO managers: a books manager may not change their review result.
+    if (body.entity_type === "post" && !(isAdmin === true || isSeo === true)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Service client for writes (bypass RLS to also insert audit log)
     const svc = createClient(supabaseUrl, serviceKey);
 

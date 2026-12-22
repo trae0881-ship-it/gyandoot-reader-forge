@@ -19,7 +19,7 @@ export default function SocialShareBar({ title, url, className }: Props) {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    } catch {}
+    } catch { /* ignore */ }
   };
 
   const btn =

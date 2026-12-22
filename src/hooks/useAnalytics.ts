@@ -36,14 +36,14 @@ function persistUtmsOnce() {
   if (hasAny) {
     try {
       sessionStorage.setItem(UTM_KEY, JSON.stringify(utms));
-    } catch {}
+    } catch { /* ignore */ }
   }
 }
 function readUtms(): Record<string, string | null> {
   try {
     const raw = sessionStorage.getItem(UTM_KEY);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch { /* ignore */ }
   return getUtms();
 }
 
@@ -64,7 +64,7 @@ export function trackSalesEvent(
   // Fire and forget — never block UI on analytics.
   try {
     supabase.functions.invoke("track-event", { body }).catch(() => {});
-  } catch {}
+  } catch { /* ignore */ }
   // Dev visibility
   if (import.meta.env.DEV) {
     // eslint-disable-next-line no-console

@@ -32,7 +32,7 @@ export function useAntiCopy() {
         e.preventDefault();
         e.stopPropagation();
         if (k === "printscreen") {
-          try { navigator.clipboard?.writeText("Copying is disabled — GyandootNova copyrighted content."); } catch {}
+          try { navigator.clipboard?.writeText("Copying is disabled — GyandootNova copyrighted content."); } catch { /* ignore */ }
         }
       }
     };

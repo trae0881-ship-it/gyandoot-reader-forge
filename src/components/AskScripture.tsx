@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
-import { X, Send, Loader2, BookOpen, Sparkles } from "lucide-react";
+import { X, Send, Loader2, BookOpen, Sparkles, Zap } from "lucide-react";
 
 // Strict sanitizer: allow only safe inline formatting, no scripts/styles/links.
 const sanitize = (html: string) =>
@@ -200,7 +200,7 @@ const AskScripture = ({ bookId, bookTitle }: AskScriptureProps) => {
                   msg.content
                 )}
                 {msg.cached && (
-                  <span className="block text-[10px] opacity-60 mt-1">⚡ cached</span>
+                  <span className="mt-1 flex items-center gap-1 text-[10px] opacity-60"><Zap className="h-3 w-3" aria-hidden /> cached</span>
                 )}
               </div>
             </div>

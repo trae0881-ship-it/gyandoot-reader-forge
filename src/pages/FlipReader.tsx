@@ -199,6 +199,7 @@ const FlipReader = () => {
           <Loader2 className="h-8 w-8 animate-spin"/>
         ) : (
           <div className="shadow-2xl">
+            {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
             {/* @ts-ignore */}
             <HTMLFlipBook
               key={`${progressKey}:${fontSize}:${dims.w}x${dims.h}:${pages.length}`}

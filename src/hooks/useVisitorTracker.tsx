@@ -32,7 +32,7 @@ export function useVisitorTracker() {
       const last = sessionStorage.getItem(KEY);
       if (last) return; // one log per session
       sessionStorage.setItem(KEY, String(Date.now()));
-    } catch {}
+    } catch { /* ignore */ }
 
     (async () => {
       try {
@@ -41,7 +41,7 @@ export function useVisitorTracker() {
         try {
           const r = await fetch("https://ipapi.co/json/");
           if (r.ok) geo = await r.json();
-        } catch {}
+        } catch { /* ignore */ }
 
         // Identity is derived server-side from the JWT. We never send
         // user_id / email / phone from the browser — the edge function

@@ -673,17 +673,17 @@ const Index = () => {
 
           <div className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 max-w-4xl mx-auto">
             {[
-              { flag: "🇮🇳", name: "India", note: "Home base" },
-              { flag: "🇺🇸", name: "United States", note: "Diaspora readers" },
-              { flag: "🇬🇧", name: "United Kingdom", note: "Diaspora readers" },
-              { flag: "🇨🇦", name: "Canada", note: "Diaspora readers" },
-              { flag: "🇦🇺", name: "Australia", note: "Diaspora readers" },
+              { flag: "IN", name: "India", note: "Home base" },
+              { flag: "US", name: "United States", note: "Diaspora readers" },
+              { flag: "UK", name: "United Kingdom", note: "Diaspora readers" },
+              { flag: "CA", name: "Canada", note: "Diaspora readers" },
+              { flag: "AU", name: "Australia", note: "Diaspora readers" },
             ].map((c) => (
               <div
                 key={c.name}
                 className="rounded-2xl border border-border/70 bg-card px-5 py-6 text-center shadow-card"
               >
-                <div className="text-2xl leading-none" aria-hidden>{c.flag}</div>
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-xs font-bold tracking-wider text-primary" aria-hidden>{c.flag}</div>
                 <p className="mt-3 text-sm font-semibold text-foreground">{c.name}</p>
                 <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                   {c.note}

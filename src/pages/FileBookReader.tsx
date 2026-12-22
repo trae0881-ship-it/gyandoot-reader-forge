@@ -3,7 +3,7 @@ import AskScripture from "@/components/AskScripture";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Loader2, BookOpen, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Loader2, BookOpen, AlertTriangle, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import SecurePdfViewer from "@/components/SecurePdfViewer";
@@ -153,7 +153,7 @@ const FileBookReader = () => {
       const warn = document.getElementById("screenshot-warning");
       if (warn) warn.style.display = "flex";
       // Try to overwrite clipboard so any captured content is replaced
-      try { navigator.clipboard?.writeText("⚠ Screenshot blocked — GyandootNova copyrighted content"); } catch {}
+      try { navigator.clipboard?.writeText("Screenshot blocked — GyandootNova copyrighted content"); } catch { /* ignore */ }
       setTimeout(() => {
         root.style.filter = "none";
         if (warn) warn.style.display = "none";
@@ -192,7 +192,7 @@ const FileBookReader = () => {
       @media print {
         body * { visibility: hidden !important; }
         body::after {
-          content: "⚠ Printing is disabled for copyrighted content.";
+          content: "Printing is disabled for copyrighted content.";
           visibility: visible !important;
           position: fixed; top: 50%; left: 50%;
           transform: translate(-50%, -50%);
@@ -331,7 +331,7 @@ const FileBookReader = () => {
         className="fixed inset-0 z-[100] items-center justify-center bg-destructive/95 text-destructive-foreground flex-col gap-3 p-6 text-center"
       >
         <AlertTriangle className="h-12 w-12" />
-        <p className="text-xl font-bold">⚠ Screenshot Blocked</p>
+        <p className="text-xl font-bold">Screenshot Blocked</p>
         <p className="text-sm">This content is copyrighted by GyandootNova.<br/>Captured by: <strong>{user?.email}</strong></p>
       </div>
 
@@ -347,8 +347,8 @@ const FileBookReader = () => {
           </Button>
           <div className="flex items-center gap-1.5">
             <span className="text-[10px] sm:text-xs text-muted-foreground uppercase">{fileType}</span>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setDarkMode(!darkMode)}>
-              {darkMode ? "☀️" : "🌙"}
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setDarkMode(!darkMode)}>
+              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
           </div>
         </div>

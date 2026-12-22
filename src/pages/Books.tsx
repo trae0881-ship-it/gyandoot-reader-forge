@@ -92,9 +92,9 @@ const PRICE_RANGES = [
 ];
 const RATINGS = [
   { value: "all", label: "Any Rating" },
-  { value: "4.5", label: "4.5★ & up" },
-  { value: "4", label: "4★ & up" },
-  { value: "3", label: "3★ & up" },
+  { value: "4.5", label: "4.5 stars & up" },
+  { value: "4", label: "4 stars & up" },
+  { value: "3", label: "3 stars & up" },
 ];
 const SORTS = [
   { value: "newest", label: "Newest" },
@@ -400,7 +400,7 @@ const BookCard = ({
               className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
               title={`${verifiedFor(book.id)} verified purchases`}
             >
-              ✓ {verifiedFor(book.id)} verified
+              <Check className="h-3 w-3" aria-hidden /> {verifiedFor(book.id)} verified
             </span>
           )}
         </div>
@@ -886,7 +886,7 @@ const Books = () => {
       }
       try {
         localStorage.setItem(WISH_KEY, JSON.stringify(Array.from(next)));
-      } catch {}
+      } catch { /* ignore */ }
       return next;
     });
   };
@@ -895,7 +895,7 @@ const Books = () => {
       const next = [b.id, ...prev.filter((x) => x !== b.id)].slice(0, 8);
       try {
         localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-      } catch {}
+      } catch { /* ignore */ }
       return next;
     });
   };

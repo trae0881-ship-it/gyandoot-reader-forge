@@ -12,3 +12,5 @@ Use `supabase/functions/_shared/book-blog-target.ts` to choose the least-recentl
 - `verify-payment` completes a Razorpay purchase only after Razorpay reports the payment `captured` for the stored order, amount and currency; an unconfirmed payment is refused, never assumed.
 - `app-error-report` keys each report to its reporter (account, else network address), so the public intake can never modify another visitor's row.
 - Originality scores and `approved` status are written only by server checks or admins (triggers on `posts` and `book_chapters`); staff reads and writes of `purchases` require `staff_otp_verified()`.
+- `bun run lint` must exit with zero errors because CI blocks on it; `no-explicit-any` is a warning only, while emoji in public UI and empty blocks stay errors.
+- In `scripts/verify-ssr-seo.sh` homepage checks are blocking and per-route checks are advisory unless `STRICT_ROUTES=1`, because Lovable hosting serves one HTML shell for every path.

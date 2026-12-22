@@ -66,7 +66,7 @@ const Donate = () => {
         <section className="py-20">
           <div className="container max-w-lg text-center">
             <CheckCircle className="mx-auto h-16 w-16 text-primary" />
-            <h1 className="mt-6 font-serif text-3xl font-bold">Dhanyavaad! 🙏</h1>
+            <h1 className="mt-6 font-serif text-3xl font-bold">Dhanyavaad!</h1>
             <p className="mt-3 text-muted-foreground">
               Aapka {formatPrice(amount)} ka daan prapt ho gaya. Aapki udaarta ko pranam. May your kindness bring blessings.
             </p>

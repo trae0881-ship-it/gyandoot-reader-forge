@@ -217,8 +217,9 @@ const OfferLanding = () => {
               )}
             </div>
             {coupon && (
-              <p className="mt-1 text-xs text-emerald-700">
-                ✓ Coupon <b>{AUTO_COUPON}</b> automatically applied
+              <p className="mt-1 flex items-center gap-1 text-xs text-emerald-700">
+                <Check className="h-3 w-3 shrink-0" aria-hidden />
+                <span>Coupon <b>{AUTO_COUPON}</b> automatically applied</span>
               </p>
             )}
 

@@ -93,7 +93,7 @@ export const MeditationTimer = () => {
           g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.05);
           g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3);
           o.start(); o.stop(ctx.currentTime + 3);
-        } catch {}
+        } catch { /* ignore */ }
         setRunning(false);
         return 0;
       }

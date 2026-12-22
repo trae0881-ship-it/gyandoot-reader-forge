@@ -25,7 +25,7 @@ const slugify = (t: string) => {
     .trim()
     .toLowerCase()
     .replace(/[\s\-_]+/g, "-")
-    .replace(/[^\p{L}\p{N}\-]/gu, "")
+    .replace(/[^\p{L}\p{N}-]/gu, "")
     .replace(/(^-|-$)/g, "");
   return slug || `post-${Date.now()}`;
 };

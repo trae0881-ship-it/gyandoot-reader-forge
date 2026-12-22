@@ -60,7 +60,7 @@ export function FamilyLibrary() {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) setMembers(JSON.parse(raw));
-    } catch {}
+    } catch { /* ignore */ }
   }, [storageKey]);
 
   const save = (next: typeof members) => {

@@ -13,7 +13,7 @@ const emojiMessage =
   "Emojis are not allowed in public-facing UI. Use a Lucide icon (e.g. <Star />) instead.";
 
 export default tseslint.config(
-  { ignores: ["dist", "supabase/functions/**", "frontend/**", "backend/**", "database/**"] },
+  { ignores: ["dist", ".oj-cache", "supabase/functions/**", "deploy/backend/functions/**", "frontend/**", "backend/**", "database/**"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -29,6 +29,8 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Reported, not blocking: strict typing is off project-wide, and backend rows are often untyped.
+      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
   // No-emoji rule for public pages + shared components.

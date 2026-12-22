@@ -30,7 +30,7 @@ function shownRecently() {
 function mark() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now() }));
-  } catch {}
+  } catch { /* ignore */ }
 }
 
 export default function EmailLeadCapture() {
@@ -129,7 +129,7 @@ export default function EmailLeadCapture() {
       await navigator.clipboard.writeText(COUPON);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch { /* ignore */ }
   };
 
   if (!open) return null;

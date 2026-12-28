@@ -19,16 +19,11 @@ UA="Mozilla/5.0 (compatible; GyandootNovaSEOCheck/1.0; +https://gyandootnova.in)
 TMP="$(mktemp -d)"
 FAILS=0
 CHECKS=0
-WARNS=0
-# Per-route checks need per-route HTML from the host. Lovable hosting serves the
-# same shell for every path, so they are advisory unless STRICT_ROUTES=1.
-ADVISORY=0
 
 trap 'rm -rf "$TMP"' EXIT
 
 c_red()   { printf '\033[31m%s\033[0m' "$1"; }
 c_green() { printf '\033[32m%s\033[0m' "$1"; }
-c_yellow() { printf '\033[33m%s\033[0m' "$1"; }
 c_dim()   { printf '\033[2m%s\033[0m' "$1"; }
 
 fetch() {
@@ -68,9 +63,6 @@ check() {
 
   if "${grep_cmd[@]}" -- "$pattern" "$file"; then
     printf '  %s %s\n' "$(c_green '✓')" "$label"
-  elif [ "$ADVISORY" = "1" ] && [ "${STRICT_ROUTES:-0}" != "1" ]; then
-    printf '  %s %s  %s\n' "$(c_yellow '!')" "$label" "$(c_dim "advisory, pattern: $pattern")"
-    WARNS=$((WARNS + 1))
   else
     printf '  %s %s  %s\n' "$(c_red '✗')" "$label" "$(c_dim "pattern: $pattern")"
     FAILS=$((FAILS + 1))
@@ -95,7 +87,6 @@ check "/" "WebSite JSON-LD"                      '"@type":[[:space:]]*"WebSite"'
 check "/" "sameAs present in JSON-LD"            '"sameAs"'
 check "/" "About brand section (Gyandoot Nova)"  'also known as Gyandoot Nova'
 
-ADVISORY=1
 section "Books listing  /books"
 check "/books" "title present"                    '<title>[^<]+</title>' --regex
 check "/books" "meta description present"         'name="description"'
@@ -130,7 +121,7 @@ fi
 echo
 echo "─────────────────────────────────────────────"
 if [ "$FAILS" -eq 0 ]; then
-  printf '%s  %d/%d checks passed against %s (%d advisory warnings)\n' "$(c_green 'PASS')" "$((CHECKS - WARNS))" "$CHECKS" "$BASE" "$WARNS"
+  printf '%s  %d/%d checks passed against %s\n' "$(c_green 'PASS')" "$CHECKS" "$CHECKS" "$BASE"
   exit 0
 else
   printf '%s  %d/%d checks failed against %s\n' "$(c_red 'FAIL')" "$FAILS" "$CHECKS" "$BASE"

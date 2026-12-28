@@ -6,3 +6,6 @@
 - [x] Referral credit only for a real account that is not the buyer; users can no longer create referral records.
 - [x] Ground automated blog articles in rotating catalogue books and link each article to its source book.
 - [ ] Confirm a generated article reaches the live blog (blocked while Lovable Cloud is still starting).- [x] Railway deploy kit for frontend + self-hosted backend (DEPLOY_RAILWAY.md); live Railway deploy must be done by the owner.
+
+- [x] Clear GitHub lint errors and tolerate JSON-LD whitespace in the live SEO check; tests and preview checks passed.
+- [ ] Confirm every GitHub job passes; needs the failing Actions job log because the screenshot shows only an overall status. Live SEO still reports route-specific metadata failures.

@@ -98,7 +98,7 @@ const ChapterEditor = ({ book, onBack }: { book: any; onBack: () => void }) => {
         const { error } = await supabase.from("book_chapters").update(payload).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("book_chapters").insert(payload);
+        const { error } = await supabase.from("book_chapters").insert({ ...payload, approval_status: "draft" });
         if (error) throw error;
       }
     },

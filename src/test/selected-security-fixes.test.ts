@@ -183,8 +183,8 @@ describe("sign-in codes cannot be sent without limit", () => {
     expect(await send(rows, { recipient: "+919812345678", channel: "sms" })).toEqual({ status: 429, sent: 0, stored: 0 });
   });
 
-  it("stops after three codes to the same recipient", async () => {
+  it("stops after three codes to the same recipient, without revealing that recipient's activity", async () => {
     const rows = [1, 2, 3].map(i => ({ id: String(i), phone: "+919812345678" }));
-    expect(await send(rows, { recipient: "+919812345678", channel: "sms" })).toEqual({ status: 429, sent: 0, stored: 0 });
+    expect(await send(rows, { recipient: "+919812345678", channel: "sms" })).toEqual({ status: 200, sent: 0, stored: 0 });
   });
 });

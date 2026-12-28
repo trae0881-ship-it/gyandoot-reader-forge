@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import DOMPurify from "dompurify";
 import useSEO from "@/hooks/useSEO";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -271,7 +272,7 @@ const OfferLanding = () => {
             <div
               className="text-[15px] leading-relaxed text-foreground/80"
               dangerouslySetInnerHTML={{
-                __html: book.description.replace(/<script[^>]*>.*?<\/script>/gi, ""),
+                __html: DOMPurify.sanitize(book.description),
               }}
             />
           </section>

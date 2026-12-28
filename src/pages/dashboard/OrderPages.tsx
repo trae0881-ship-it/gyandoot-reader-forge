@@ -8,6 +8,7 @@ import { Loader2, Download, Receipt } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLocale } from "@/hooks/useLocale";
 import { formatAmount, type CurrencyCode } from "@/lib/currency";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 
 const useMyOrders = () => {
@@ -34,7 +35,9 @@ const useMyOrders = () => {
 const downloadInvoice = (p: any) => {
   const w = window.open("", "_blank");
   if (!w) return;
-  const html = `<!doctype html><html><head><title>Invoice ${p.id.slice(0,8)}</title>
+  // Every stored value is encoded: the invoice opens as a page on this site.
+  const e = escapeHtml;
+  const html = `<!doctype html><html><head><title>Invoice ${e(String(p.id).slice(0,8))}</title>
     <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#1a1a1a}
     h1{font-size:22px;margin:0 0 4px}.muted{color:#666;font-size:12px}
     table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee}
@@ -42,12 +45,12 @@ const downloadInvoice = (p: any) => {
     @media print{.noprint{display:none}}</style></head><body>
     <h1 class="brand">GyandootNova</h1><div class="muted">https://gyandootnova.in</div>
     <h2>Invoice</h2>
-    <div class="muted">Invoice ID: ${p.id}</div>
-    <div class="muted">Date: ${new Date(p.created_at).toLocaleDateString()}</div>
-    <div class="muted">Status: ${p.status}</div>
+    <div class="muted">Invoice ID: ${e(p.id)}</div>
+    <div class="muted">Date: ${e(new Date(p.created_at).toLocaleDateString())}</div>
+    <div class="muted">Status: ${e(p.status)}</div>
     <table><thead><tr><th>Item</th><th style="text-align:right">Amount</th></tr></thead>
-    <tbody><tr><td>${p.book?.title || p.book_id}</td><td style="text-align:right">${p.currency || "INR"} ${p.amount}</td></tr>
-    <tr><td class="total">Total</td><td class="total" style="text-align:right">${p.currency || "INR"} ${p.amount}</td></tr></tbody></table>
+    <tbody><tr><td>${e(p.book?.title || p.book_id)}</td><td style="text-align:right">${e(p.currency || "INR")} ${e(p.amount)}</td></tr>
+    <tr><td class="total">Total</td><td class="total" style="text-align:right">${e(p.currency || "INR")} ${e(p.amount)}</td></tr></tbody></table>
     <p class="muted" style="margin-top:24px">Thank you for supporting original spiritual publishing.</p>
     <button class="noprint" onclick="window.print()" style="margin-top:24px;padding:8px 16px;background:#a05a2c;color:#fff;border:0;border-radius:6px;cursor:pointer">Print / Save as PDF</button>
     </body></html>`;

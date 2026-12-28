@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams, useNavigate, Link, Navigate } from "react-router-dom";
 import HTMLFlipBook from "react-pageflip";
+import DOMPurify from "dompurify";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -130,7 +131,9 @@ const FlipReader = () => {
     return () => window.removeEventListener("resize", update);
   }, []);
 
-  const pages = useHtmlPages(content || "", dims.h, dims.w, fontSize);
+  // Chapter markup is written by staff: clean it before it is measured or shown.
+  const safeContent = useMemo(() => DOMPurify.sanitize(content || ""), [content]);
+  const pages = useHtmlPages(safeContent, dims.h, dims.w, fontSize);
 
   useSEO({
     title: book && chapter ? `${chapter.title} — ${book.title} (Flip) | GyandootNova` : "Flip Reader | GyandootNova",

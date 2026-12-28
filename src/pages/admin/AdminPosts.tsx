@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { postImagePaths } from "@/lib/escapeHtml";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -180,10 +181,18 @@ const AdminPosts = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
+      // A removed post must not leave its pictures publicly reachable.
+      const { data: doomed } = await supabase.from("posts").select("cover_url, content").eq("id", id).maybeSingle();
       const { error } = await supabase.from("posts").delete().eq("id", id);
       if (error) throw error;
+      const paths = postImagePaths(doomed?.cover_url, doomed?.content);
+      if (paths.length) {
+        const { error: imgError } = await supabase.storage.from("post-images").remove(paths);
+        if (imgError) throw new Error(`Post deleted, but its images could not be removed: ${imgError.message}`);
+      }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-posts"] }); toast({ title: "Post deleted" }); },
+    onError: (e: any) => { qc.invalidateQueries({ queryKey: ["admin-posts"] }); toast({ title: "Error", description: e.message, variant: "destructive" }); },
   });
 
   const resetForm = () => { setForm({ ...emptyForm }); setEditing(null); setView("list"); };

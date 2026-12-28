@@ -194,8 +194,11 @@ serve(async (req) => {
     };
     const tooMany = (error: string) =>
       new Response(JSON.stringify({ error }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (await sent(since10, true) >= 3) return tooMany("Too many OTP requests. Try again in 10 minutes.");
-    if (await sent(sinceDay, true) >= 8) return tooMany("Too many OTP requests today. Try again tomorrow.");
+    // A recipient over its own limit gets the same answer as a sent code (but no
+    // message), so the reply never reveals another person's sign-in activity.
+    if (await sent(since10, true) >= 3 || await sent(sinceDay, true) >= 8) {
+      return new Response(JSON.stringify({ success: true, challenge_id: crypto.randomUUID() }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     if (await sent(since10, false) >= OTP_MAX_PER_10_MIN || await sent(sinceDay, false) >= OTP_MAX_PER_DAY) {
       return tooMany("Sign-in codes are temporarily unavailable. Please try again later or use another sign-in method.");
     }

@@ -13,3 +13,7 @@ Use `supabase/functions/_shared/book-blog-target.ts` to choose the least-recentl
 - `app-error-report` keys each report to its reporter (account, else network address), so the public intake can never modify another visitor's row.
 - Originality scores and `approved` status are written only by server checks or admins (triggers on `posts` and `book_chapters`); staff reads and writes of `purchases` require `staff_otp_verified()`.
 - `bun run lint` must exit with zero errors because CI blocks on it; `no-explicit-any` is a warning only, while emoji in public UI and empty blocks stay errors.
+- Readers never supply record dates or status: triggers pin `created_at`/`updated_at`/`last_edited_*` for browser callers, and `donations` and `content_audit_log` rows are written only by server code.
+- Only admins change `books.price`/`is_free` or reassign a purchase (triggers); role helpers return false for a suspended (banned) account.
+- Stored text written into a new window goes through `escapeHtml` (`src/lib/escapeHtml.ts`); staff-authored HTML is rendered only after `DOMPurify.sanitize`.
+- `send-coupon-email` mails only registered members, guest buyers and donors; deleting a post also removes its `post-images` files.

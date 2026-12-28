@@ -43,6 +43,13 @@
       "when": 1798449587033,
       "tag": "0005_expired_access_and_settings_staff_check",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798452810687,
+      "tag": "0006_selected_security_fixes_batch3",
+      "breakpoints": true
     }
   ]
 }

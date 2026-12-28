@@ -147,7 +147,17 @@ Deno.serve(async (req) => {
       log("no_keyword_in_queue", { candidates: candidates?.length || 0 });
     } else {
       log("keyword_selected", { keyword: chosen.keyword, score: chosen.opportunity_score });
-      await sb.from("seo_keyword_queue").update({ status: "processing" }).eq("id", chosen.id);
+      // Claim the keyword only while it is still pending: an overlapping run that
+      // picked the same one stops here instead of publishing a duplicate article.
+      const { data: claimed } = await sb.from("seo_keyword_queue").update({ status: "processing" })
+        .eq("id", chosen.id).eq("status", "pending").select("id").maybeSingle();
+      if (!claimed) {
+        log("keyword_already_claimed", { keyword: chosen.keyword });
+        await finish({ status: "skipped", keyword: chosen.keyword, error: "keyword already claimed by another run" });
+        return new Response(JSON.stringify({ success: false, skipped: true, reason: "keyword already claimed by another run", steps }), {
+          status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // 5) Invoke writer — publish immediately

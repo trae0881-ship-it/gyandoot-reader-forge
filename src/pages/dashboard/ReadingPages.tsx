@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 const useProgressRows = () => {
   const { user } = useAuth();
@@ -191,10 +192,10 @@ export const CertificatesPage = () => {
         <div class="brand">GYANDOOTNOVA · CERTIFICATE OF COMPLETION</div>
         <h1>Path-Samapan Praman-Patra</h1>
         <p>Yeh praman patra prastut hai</p>
-        <div class="name">${name}</div>
+        <div class="name">${escapeHtml(name)}</div>
         <p>ke liye, jinhone shraddha se sampoorna granth padha —</p>
-        <h2>${bookTitle}</h2>
-        <p style="margin-top:40px">Date: ${new Date().toLocaleDateString()}</p>
+        <h2>${escapeHtml(bookTitle)}</h2>
+        <p style="margin-top:40px">Date: ${escapeHtml(new Date().toLocaleDateString())}</p>
         <div class="brand" style="margin-top:60px">॥ ॐ शान्ति शान्ति शान्तिः ॥</div>
       </div>
       <button class="noprint" onclick="window.print()" style="margin-top:24px;padding:10px 20px;background:#a05a2c;color:#fff;border:0;border-radius:6px;cursor:pointer">Print / Save PDF</button>

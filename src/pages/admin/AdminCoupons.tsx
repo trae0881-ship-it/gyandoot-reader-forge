@@ -266,7 +266,12 @@ const AdminCoupons = () => {
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Failed to send emails");
       setSendResult({ sent: result.sent, failed: result.failed });
-      toast({ title: `Sent to ${result.sent} recipient${result.sent !== 1 ? "s" : ""}!` });
+      toast({
+        title: `Sent to ${result.sent} recipient${result.sent !== 1 ? "s" : ""}!`,
+        description: result.skipped > 0
+          ? `${result.skipped} address${result.skipped !== 1 ? "es were" : " was"} skipped: only registered members and past customers can receive offers.`
+          : undefined,
+      });
     } catch (err: any) {
       toast({ title: "Error sending emails", description: err.message, variant: "destructive" });
     } finally {

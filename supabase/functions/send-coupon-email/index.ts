@@ -8,6 +8,30 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const MAX_RECIPIENTS = 500;
+
+/** Lower-cased addresses of registered members, guest buyers and donors. */
+async function knownCustomerEmails(admin: any): Promise<Set<string>> {
+  const known = new Set<string>();
+  const add = (e: unknown) => { if (typeof e === "string" && e.trim()) known.add(e.trim().toLowerCase()); };
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const users = data?.users ?? [];
+    users.forEach((u: any) => add(u.email));
+    if (users.length < 1000) break;
+  }
+  for (const [table, column] of [["purchases", "guest_email"], ["donations", "donor_email"]]) {
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await admin.from(table).select(column).not(column, "is", null).order("id").range(from, from + 999);
+      if (error) throw error;
+      (data ?? []).forEach((r: any) => add(r[column]));
+      if ((data ?? []).length < 1000) break;
+    }
+  }
+  return known;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -51,17 +75,36 @@ Deno.serve(async (req) => {
     }
 
     // Validate emails (basic check)
-    const validEmails = emails.filter((e: string) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()));
-    if (validEmails.length === 0) {
+    const wellFormed: string[] = Array.from(new Set(
+      emails.filter((e: unknown) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()))
+        .map((e: string) => e.trim().toLowerCase()),
+    ));
+    if (wellFormed.length === 0) {
       return new Response(JSON.stringify({ error: "No valid email addresses found" }), { status: 400, headers: corsHeaders });
     }
 
+    // Offers go only to people already known to the store: registered members,
+    // guest buyers and donors. Other addresses are skipped, never mailed.
+    const known = await knownCustomerEmails(supabaseAdmin);
+    const validEmails = wellFormed.filter((e) => known.has(e)).slice(0, MAX_RECIPIENTS);
+    const skipped = wellFormed.length - validEmails.length;
+    if (validEmails.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "None of these addresses belong to a registered member or past customer." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const safeCode = esc(coupon_code);
+    const safeLabel = esc(discount_label);
+
     const personalMessage = message?.trim()
-      ? `<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.7;">${message.trim()}</p>`
+      ? `<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.7;">${esc(message.trim())}</p>`
       : "";
 
     const descriptionHtml = description?.trim()
-      ? `<p style="margin:0 0 16px;font-size:14px;color:#6b7280;">${description.trim()}</p>`
+      ? `<p style="margin:0 0 16px;font-size:14px;color:#6b7280;">${esc(description.trim())}</p>`
       : "";
 
     const html = `
@@ -92,7 +135,7 @@ Deno.serve(async (req) => {
                     ${personalMessage}
 
                     <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.7;">
-                      Use the exclusive coupon code below to get <strong>${discount_label}</strong> on your next book purchase:
+                      Use the exclusive coupon code below to get <strong>${safeLabel}</strong> on your next book purchase:
                     </p>
 
                     <!-- Coupon Code Box -->
@@ -100,7 +143,7 @@ Deno.serve(async (req) => {
                       <tr>
                         <td style="background-color:#fef9f0;border:2px dashed #F5C518;border-radius:8px;padding:20px;text-align:center;">
                           <p style="margin:0 0 6px;font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;">Your Coupon Code</p>
-                          <p style="margin:0;font-size:28px;font-weight:800;color:#8B1A1A;font-family:monospace;letter-spacing:4px;">${coupon_code}</p>
+                          <p style="margin:0;font-size:28px;font-weight:800;color:#8B1A1A;font-family:monospace;letter-spacing:4px;">${safeCode}</p>
                           ${descriptionHtml}
                         </td>
                       </tr>
@@ -161,7 +204,7 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, sent, failed: errors.length, errors }),
+      JSON.stringify({ success: true, sent, failed: errors.length, skipped, errors }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {

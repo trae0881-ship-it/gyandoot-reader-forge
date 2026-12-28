@@ -36,6 +36,13 @@
       "when": 1797942360544,
       "tag": "0004_selected_security_fixes_staff_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798449587033,
+      "tag": "0005_expired_access_and_settings_staff_check",
+      "breakpoints": true
     }
   ]
 }
